@@ -1,84 +1,92 @@
-## aframe-area-light-component
+# aframe-area-light-component
 
-[![Version](http://img.shields.io/npm/v/aframe-area-light-component.svg?style=flat-square)](https://npmjs.org/package/aframe-area-light-component)
-[![License](http://img.shields.io/npm/l/aframe-area-light-component.svg?style=flat-square)](https://npmjs.org/package/aframe-area-light-component)
+Area lights for [A-Frame](https://aframe.io). A `THREE.RectAreaLight` emits from a
+rectangle, so it behaves like a softbox or a light panel rather than a point or a
+spot. Use a few of them for product shots, screens and room lighting.
 
-Add Area Lights to an A-Frame entity. Uses THREE.RectAreaLight at the core.
+- A-Frame 1.5+ (tested on 1.8)
+- WebGL renderer (area lights are not supported by the WebGPU renderer)
+- Desktop and immersive WebXR
 
-***WARNING: Area Lights are highly experimental and performance intensive at the moment. Please use sparingly***
+[Basic example](examples/basic) · [Animation example](examples/animation)
 
-![Example of Area Light](https://raw.githubusercontent.com/mokargas/aframe-area-light-component/master/examples/aframe-area-light-component-low.gif "Example of Area Lights")
+## Install
 
-For [A-Frame](https://aframe.io)
-
-### Examples
-
-* [Basic](https://mokargas.github.io/aframe-area-light-component/examples/basic)
-* [Animation](https://mokargas.github.io/aframe-area-light-component/examples/animation)
-
-### API
-
-| Property | Description | Default Value |
-| -------- | ----------- | ------------- |
-|    intensity      |   intensity of the light output          |      1.0         |
-|    color      |   color of the light output (and helper if enabled)          |      1.0         |
-|    width      |   width of the light output          |      2.0         |
-|    height      |   height of the light output          |      2.0         |
-|    showHelper      |   Show the RectAreaLightHelper. Useful for positioning lights in the Inspector, or as a quick panel light (Note that the helper is single sided)       |      true        |
-|    helperColor      |  Given showHelper is enabled, set a custom color for it here     |      undefined        |
-
-### Installation
-
-#### Browser
-
-Install and use by directly including the [browser files](dist):
+### Script tag
 
 ```html
-<head>
-  <title>My A-Frame Scene</title>
-  <script src="https://aframe.io/releases/0.6.1/aframe.min.js"></script>
-  <script src="https://unpkg.com/aframe-area-light-component/dist/aframe-area-light-component.min.js"></script>
-</head>
-
-<body>
-  <a-scene>
-    <a-entity area-light="intensity:4; width:1; height:1; color: #FFFFFF;"></a-entity>
-  </a-scene>
-</body>
+<script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+<script src="https://unpkg.com/aframe-area-light-component/dist/aframe-area-light-component.min.js"></script>
 ```
 
-<!-- If component is accepted to the Registry, uncomment this. -->
-<!--
-Or with [angle](https://npmjs.com/package/angle/), you can install the proper
-version of the component straight into your HTML file, respective to your
-version of A-Frame:
-
-```sh
-angle install aframe-area-light-component
-```
--->
-
-#### npm
-
-Install via npm:
+### npm
 
 ```bash
-npm install aframe-area-light-component
+npm install aframe aframe-area-light-component
 ```
-
-Then require and use.
 
 ```js
-require('aframe');
-require('aframe-area-light-component');
+import 'aframe'
+import 'aframe-area-light-component'
 ```
 
-#### Recommended enhancements
+## Usage
 
-* Combine with [A-Frame Effects](https://github.com/wizgrav/aframe-effects) post-processing effects like Bloom and `showHelper:true` for a neat glow effect
+```html
+<a-scene renderer="toneMapping: ACESFilmic">
+  <a-entity
+    area-light="width: 1; height: 2; intensity: 8; color: #0094ff"
+    position="-1.8 1.11 -8.66"
+    rotation="0 53.342 0">
+  </a-entity>
+</a-scene>
+```
 
-#### TODO
+The light panel begins at the entity origin and extends along local +X by its
+width. Move the entity to place the panel; the helper shows exactly where it is
+and which way it faces.
 
-* Add tests :)
-* Performance fixes
-* Enable a simple plane rather than a helper (?)
+## API
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `intensity` | number | `1` | Light intensity. Area lights are not cheap; values in the 5-60 range are typical with tone mapping enabled. |
+| `color` | color | `#FFFFFF` | Light colour. |
+| `width` | number | `2` | Width of the emitting rectangle, in metres. |
+| `height` | number | `2` | Height of the emitting rectangle, in metres. |
+| `showHelper` | boolean | `true` | Draw the outline/fill helper. Turn it off for production scenes. |
+| `helperColor` | color | `''` | Helper colour. Empty means "follow the light colour". |
+
+All properties are reactive. `showHelper` toggles visibility without rebuilding the
+light, and the helper tracks width, height and intensity.
+
+## Notes
+
+- Three's LTC lookup tables for rectangular lights ship inside `AFRAME.THREE` from
+  r165 onward, so no `RectAreaLightUniformsLib` import is needed. The component
+  builds its helper against `AFRAME.THREE` as well, so a script-tag page never
+  loads a second copy of three.
+- Intensity is physical. Three removed the legacy lights mode in r155, so values
+  from A-Frame 0.x scenes are roughly ten times too small. An old `intensity: 20`
+  panel is now around `intensity: 200`; the examples show working values.
+- Area lights are more expensive than point or directional lights. Keep the count
+  low and disable helpers on production builds.
+- Materials need enough roughness or a normal map to show the rectangular falloff;
+  a perfect mirror shows only the reflection.
+
+## Development
+
+```bash
+npm install
+npm run dev       # examples at http://localhost:5173
+npm test          # unit tests
+npm run lint
+npm run build     # dist/aframe-area-light-component{,.min}.js
+```
+
+The demo pages import A-Frame and the component as ES modules, so `npm run dev`
+works without a CDN.
+
+## Licence
+
+MIT. Original component by Mo Kargas (DEVLAD).

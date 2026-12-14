@@ -1,14 +1,13 @@
-# See https://help.github.com/ignore-files/ for more about ignoring files.
-
-# dependencies
+﻿# dependencies
 /node_modules
-/gh-pages
+
+# build output
+/dist
+/demo-dist
+/shots
 
 # testing
 /coverage
-
-# production
-/build
 
 # misc
 .DS_Store
@@ -16,6 +15,3 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-
-#CSS is generated
-src/**/*.css
