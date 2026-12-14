@@ -1,4 +1,4 @@
-﻿import { execFileSync } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import { rename, rm } from 'node:fs/promises'
 
 const run = min => execFileSync(process.execPath, ['scripts/build-one.mjs'], {

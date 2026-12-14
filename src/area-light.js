@@ -1,4 +1,4 @@
-﻿import { defineRectAreaLightHelper } from './rect-area-light-helper.js'
+import { defineRectAreaLightHelper } from './rect-area-light-helper.js'
 
 if (typeof AFRAME === 'undefined') {
   throw new Error('aframe-area-light-component must be loaded after A-Frame')
@@ -86,5 +86,3 @@ AFRAME.registerComponent('area-light', {
     }
   }
 })
-
-

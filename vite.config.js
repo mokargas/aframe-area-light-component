@@ -1,4 +1,4 @@
-﻿import { defineConfig } from 'vitest/config'
+import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   build: {
@@ -17,4 +17,3 @@ export default defineConfig({
     include: ['tests/**/*.test.js']
   }
 })
-

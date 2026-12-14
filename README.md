@@ -1,4 +1,4 @@
-﻿# aframe-area-light-component
+# aframe-area-light-component
 
 Area lights for [A-Frame](https://aframe.io). A `THREE.RectAreaLight` emits from a
 rectangle, so it behaves like a softbox or a light panel rather than a point or a
@@ -90,4 +90,3 @@ works without a CDN.
 ## Licence
 
 MIT. Original component by Mo Kargas (DEVLAD).
-

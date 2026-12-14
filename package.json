@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "aframe-area-light-component",
   "version": "2.0.0",
   "description": "RectAreaLight (softbox style) light component for A-Frame 1.x",
@@ -72,4 +72,3 @@
     "vitest": "^5.1.2"
   }
 }
-
