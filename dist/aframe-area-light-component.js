@@ -1,149 +1,171 @@
-/******/ (function(modules) { // webpackBootstrap
-/******/ 	// The module cache
-/******/ 	var installedModules = {};
-/******/
-/******/ 	// The require function
-/******/ 	function __webpack_require__(moduleId) {
-/******/
-/******/ 		// Check if module is in cache
-/******/ 		if(installedModules[moduleId])
-/******/ 			return installedModules[moduleId].exports;
-/******/
-/******/ 		// Create a new module (and put it into the cache)
-/******/ 		var module = installedModules[moduleId] = {
-/******/ 			exports: {},
-/******/ 			id: moduleId,
-/******/ 			loaded: false
-/******/ 		};
-/******/
-/******/ 		// Execute the module function
-/******/ 		modules[moduleId].call(module.exports, module, module.exports, __webpack_require__);
-/******/
-/******/ 		// Flag the module as loaded
-/******/ 		module.loaded = true;
-/******/
-/******/ 		// Return the exports of the module
-/******/ 		return module.exports;
-/******/ 	}
-/******/
-/******/
-/******/ 	// expose the modules object (__webpack_modules__)
-/******/ 	__webpack_require__.m = modules;
-/******/
-/******/ 	// expose the module cache
-/******/ 	__webpack_require__.c = installedModules;
-/******/
-/******/ 	// __webpack_public_path__
-/******/ 	__webpack_require__.p = "";
-/******/
-/******/ 	// Load entry module and return exports
-/******/ 	return __webpack_require__(0);
-/******/ })
-/************************************************************************/
-/******/ ([
-/* 0 */
-/***/ (function(module, exports) {
-
-	'use strict';
-	
+var AFrameAreaLight = (function(exports) {
+	Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
+	// src/rect-area-light-helper.js
 	/**
-	 * A-Frame Wrapper for THREE.JS RectAreaLight
-	 * @author Mo Kargas (DEVLAD) mo@devlad.com
-	 */
-	
-	/* global AFRAME */
-	/* global THREE */
-	
-	if (typeof AFRAME === 'undefined') {
-	  throw new Error('Component attempted to register before AFRAME was available.');
+	* RectAreaLightHelper, rebuilt against the THREE instance that A-Frame exposes.
+	*
+	* The upstream helper lives in three/examples/jsm/helpers/RectAreaLightHelper.js.
+	* Importing that module would pull a second copy of THREE into a component that is
+	* also distributed as a plain script tag, so the geometry is rebuilt here with
+	* AFRAME.THREE instead.
+	*/
+	function defineRectAreaLightHelper(THREE) {
+		const outlinePositions = [
+			1,
+			1,
+			0,
+			-1,
+			1,
+			0,
+			-1,
+			-1,
+			0,
+			1,
+			-1,
+			0,
+			1,
+			1,
+			0
+		];
+		const fillPositions = [
+			1,
+			1,
+			0,
+			-1,
+			1,
+			0,
+			-1,
+			-1,
+			0,
+			1,
+			1,
+			0,
+			-1,
+			-1,
+			0,
+			1,
+			-1,
+			0
+		];
+		class RectAreaLightHelper extends THREE.Line {
+			constructor(light, color) {
+				const geometry = new THREE.BufferGeometry();
+				geometry.setAttribute("position", new THREE.Float32BufferAttribute(outlinePositions, 3));
+				geometry.computeBoundingSphere();
+				super(geometry, new THREE.LineBasicMaterial({ fog: false }));
+				this.type = "RectAreaLightHelper";
+				this.light = light;
+				this.color = color;
+				const fillGeometry = new THREE.BufferGeometry();
+				fillGeometry.setAttribute("position", new THREE.Float32BufferAttribute(fillPositions, 3));
+				fillGeometry.computeBoundingSphere();
+				this.add(new THREE.Mesh(fillGeometry, new THREE.MeshBasicMaterial({
+					side: THREE.BackSide,
+					fog: false
+				})));
+			}
+			updateMatrixWorld() {
+				this.scale.set(.5 * this.light.width, .5 * this.light.height, 1);
+				if (this.color !== void 0) {
+					this.material.color.set(this.color);
+					this.children[0].material.color.set(this.color);
+				} else {
+					this.material.color.copy(this.light.color).multiplyScalar(this.light.intensity);
+					const color = this.material.color;
+					const max = Math.max(color.r, color.g, color.b);
+					if (max > 1) color.multiplyScalar(1 / max);
+					this.children[0].material.color.copy(this.material.color);
+				}
+				this.matrixWorld.extractRotation(this.light.matrixWorld).scale(this.scale).copyPosition(this.light.matrixWorld);
+				this.children[0].matrixWorld.copy(this.matrixWorld);
+			}
+			dispose() {
+				this.geometry.dispose();
+				this.material.dispose();
+				this.children[0].geometry.dispose();
+				this.children[0].material.dispose();
+			}
+		}
+		return RectAreaLightHelper;
 	}
-	
-	if (typeof THREE === 'undefined') {
-	  throw new Error('Component attempted to register before THREE was available.');
-	}
-	
-	AFRAME.registerComponent('area-light', {
-	  schema: {
-	    intensity: {
-	      type: 'number',
-	      default: 1.0
-	    },
-	    color: {
-	      type: 'color',
-	      default: '#FFFFFF'
-	    },
-	    width: {
-	      type: 'number',
-	      default: 2.0
-	    },
-	    height: {
-	      type: 'number',
-	      default: 2.0
-	    },
-	    helperColor: {
-	      type: 'color',
-	      default: undefined
-	    },
-	    showHelper: {
-	      type: 'boolean',
-	      default: true
-	    }
-	  },
-	
-	  init: function init() {
-	    this.setHelperColor = this.setHelperColor.bind(this);
-	
-	    this.rectLight = new THREE.RectAreaLight(this.data.color, this.data.intensity, this.data.width, this.data.height);
-	    this.rectLight.position.set(this.data.width / 2, 0, 0);
-	    this.el.object3D.add(this.rectLight);
-	
-	    //Helper set, assign to scene
-	    if (this.data.showHelper) {
-	
-	      this.rectLightHelper = new THREE.RectAreaLightHelper(this.rectLight);
-	      this.rectLightHelper.position.set(this.rectLight.position.x, 0, 0);
-	      this.el.object3D.add(this.rectLightHelper);
-	
-	      //Determine if we have a different helperColor set
-	      if (this.data.helperColor !== undefined) {
-	        this.setHelperColor(this.data.helperColor);
-	      } else {
-	        this.setHelperColor(this.data.color);
-	      }
-	    }
-	  },
-	
-	  setHelperColor: function setHelperColor(color) {
-	    //Set helper material color if enabled
-	    //NOTE: RectLightHelper consists of submeshes https://github.com/mrdoob/three.js/blob/master/src/helpers/RectAreaLightHelper.js
-	    this.rectLightHelper.children.forEach(function (node) {
-	      return node.material.color.set(color);
-	    });
-	  },
-	
-	  update: function update(oldData) {
-	
-	    //Update light values
-	    this.rectLight.intensity = this.data.intensity;
-	    this.rectLight.width = this.data.width;
-	    this.rectLight.height = this.data.height;
-	    this.rectLight.color.set(this.data.color);
-	
-	    if (this.rectLightHelper !== undefined) {
-	      this.rectLightHelper.visible = this.data.showHelper;
-	
-	      //Update, as child light may have changed dimensions
-	      this.rectLightHelper.update();
-	
-	      if (this.data.helperColor !== undefined) {
-	        this.setHelperColor(this.data.helperColor);
-	      } else {
-	        this.setHelperColor(this.data.color);
-	      }
-	    }
-	  }
+	// src/area-light.js
+	if (typeof AFRAME === "undefined") throw new Error("aframe-area-light-component must be loaded after A-Frame");
+	var THREE = AFRAME.THREE;
+	var RectAreaLightHelper = defineRectAreaLightHelper(THREE);
+	/**
+	* Area light backed by THREE.RectAreaLight.
+	*
+	* RectAreaLight emits from a rectangle, so it lights a scene the way a softbox or
+	* a light panel does. Three needs the LTC lookup tables for this light type; they
+	* are part of AFRAME.THREE since r165, so no extra init call is required.
+	*/
+	AFRAME.registerComponent("area-light", {
+		schema: {
+			intensity: {
+				type: "number",
+				default: 1
+			},
+			color: {
+				type: "color",
+				default: "#FFFFFF"
+			},
+			width: {
+				type: "number",
+				default: 2
+			},
+			height: {
+				type: "number",
+				default: 2
+			},
+			showHelper: {
+				type: "boolean",
+				default: true
+			},
+			helperColor: {
+				type: "color",
+				default: ""
+			}
+		},
+		init: function() {
+			this.light = new THREE.RectAreaLight(this.data.color, this.data.intensity, this.data.width, this.data.height);
+			this.light.position.set(this.data.width / 2, 0, 0);
+			this.el.object3D.add(this.light);
+			this.syncHelper();
+		},
+		update: function(_oldData) {
+			if (!this.light) return;
+			this.light.color.set(this.data.color);
+			this.light.intensity = this.data.intensity;
+			this.light.width = this.data.width;
+			this.light.height = this.data.height;
+			this.light.position.set(this.data.width / 2, 0, 0);
+			this.syncHelper();
+			if (this.helper) this.helper.updateMatrixWorld();
+		},
+		syncHelper: function() {
+			const wantsHelper = this.data.showHelper;
+			if (wantsHelper && !this.helper) {
+				this.helper = new RectAreaLightHelper(this.light, this.data.helperColor || void 0);
+				this.light.add(this.helper);
+			}
+			if (!this.helper) return;
+			this.helper.visible = wantsHelper;
+			this.helper.color = this.data.helperColor || void 0;
+			this.helper.updateMatrixWorld();
+		},
+		remove: function() {
+			if (this.helper) {
+				this.helper.removeFromParent();
+				this.helper.dispose();
+				this.helper = null;
+			}
+			if (this.light) {
+				this.light.removeFromParent();
+				this.light.dispose();
+				this.light = null;
+			}
+		}
 	});
-
-/***/ })
-/******/ ]);
-//# sourceMappingURL=aframe-area-light-component.js.map
+	exports.defineRectAreaLightHelper = defineRectAreaLightHelper;
+	return exports;
+})({});
