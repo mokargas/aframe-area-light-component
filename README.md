@@ -10,7 +10,7 @@ spot. Use a few of them for product shots, screens and room lighting.
 
 **Live demo:** https://mokargas.github.io/aframe-area-light-component/
 
-[Basic example](examples/basic) · [Animation example](examples/animation)
+[Basic example](https://mokargas.github.io/aframe-area-light-component/examples/basic/) · [Animation example](https://mokargas.github.io/aframe-area-light-component/examples/animation/)
 
 ## Install
 
@@ -52,7 +52,7 @@ and which way it faces.
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `intensity` | number | `1` | Light intensity. Area lights are not cheap; values in the 5-60 range are typical with tone mapping enabled. |
+| `intensity` | number | `1` | Light intensity. Area lights are not cheap; values from tens to a few hundred are typical with tone mapping enabled; the examples use 60-225. |
 | `color` | color | `#FFFFFF` | Light colour. |
 | `width` | number | `2` | Width of the emitting rectangle, in metres. |
 | `height` | number | `2` | Height of the emitting rectangle, in metres. |

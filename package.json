@@ -1,7 +1,7 @@
 {
   "name": "aframe-area-light-component",
-  "version": "2.0.0",
-  "description": "RectAreaLight (softbox style) light component for A-Frame 1.x",
+  "version": "2.0.1",
+  "description": "RectAreaLight (softbox style) light component for A-Frame 1.7+",
   "type": "module",
   "main": "dist/aframe-area-light-component.js",
   "module": "index.js",
