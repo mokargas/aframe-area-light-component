@@ -1,14 +1,14 @@
-# aframe-area-light-component
+﻿# aframe-area-light-component
 
 Area lights for [A-Frame](https://aframe.io). A `THREE.RectAreaLight` emits from a
 rectangle, so it behaves like a softbox or a light panel rather than a point or a
 spot. Use a few of them for product shots, screens and room lighting.
 
-- A-Frame 1.5+ (tested on 1.8)
+- A-Frame 1.7+ (tested on 1.8)
 - WebGL renderer (area lights are not supported by the WebGPU renderer)
 - Desktop and immersive WebXR
 
-[Basic example](examples/basic) · [Animation example](examples/animation)
+[Basic example](examples/basic) Â· [Animation example](examples/animation)
 
 ## Install
 
@@ -90,3 +90,4 @@ works without a CDN.
 ## Licence
 
 MIT. Original component by Mo Kargas (DEVLAD).
+
