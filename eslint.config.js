@@ -3,7 +3,7 @@ import globals from 'globals'
 
 export default [
   {
-    ignores: ['dist/**', 'node_modules/**']
+    ignores: ['dist/**', 'demo-dist/**', 'node_modules/**']
   },
   js.configs.recommended,
   {
@@ -28,4 +28,5 @@ export default [
     }
   }
 ]
+
 
