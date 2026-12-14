@@ -8,7 +8,9 @@ spot. Use a few of them for product shots, screens and room lighting.
 - WebGL renderer (area lights are not supported by the WebGPU renderer)
 - Desktop and immersive WebXR
 
-[Basic example](examples/basic) Â· [Animation example](examples/animation)
+**Live demo:** https://mokargas.github.io/aframe-area-light-component/
+
+[Basic example](examples/basic) · [Animation example](examples/animation)
 
 ## Install
 
